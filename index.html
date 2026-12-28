@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ta"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Character Motion Studio — Full Rigging Tool</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="brand"><span class="mark">✦</span><div><b>Character Motion Studio</b><small>2D Cutout · Rigging · Motion · Video</small></div></div><div class="header-actions"><span class="tag">V1.0 · LOCAL</span><button id="helpBtn" class="smallbtn">வழிகாட்டி</button></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">BUILD YOUR OWN CHARACTER ANIMATION</div><h1>உங்கள் Character-க்கு உயிர் கொடுங்கள்.</h1><p>படத்தை Upload செய்து உடல் பகுதிகளைப் பிரிக்கவும், Joint அமைக்கவும், Motion Preset உருவாக்கவும், வீடியோ Export செய்யவும்.</p></div><div class="heroicon">🎞️</div></section>
+<div class="toolbar">
+<label class="filebtn">＋ Character Upload<input id="file" type="file" accept="image/*" hidden></label>
+<button id="bgBtn" class="toolbtn" disabled>✦ AI Background Remove</button>
+<button id="undoBtn" class="toolbtn" disabled>↶ Undo Part</button>
+<button id="clearBtn" class="toolbtn" disabled>Clear Parts</button>
+<button id="saveProject" class="toolbtn" disabled>Save Project</button>
+<label class="filebtn secondary">Open Project<input id="openProject" type="file" accept=".json,application/json" hidden></label>
+</div>
+<div class="layout">
+<aside class="sidebar">
+<section class="card"><div class="cardhead"><b><em>01</em> Character & Part Cutout</b><small>Polygon mask editor</small></div>
+<p class="muted">படத்தில் ஒரு Body Part-ஐத் தேர்வு செய்து அதன் எல்லையைச் சுற்றி புள்ளிகளைத் தொடுங்கள். முடிக்க முதல் புள்ளியைத் தொடவும் அல்லது Finish அழுத்தவும்.</p>
+<label class="field">Part தேர்வு<select id="partSelect">
+<option value="torso">Torso / உடல்</option><option value="head">Head / தலை</option>
+<option value="upperArmL">Left Upper Arm</option><option value="lowerArmL">Left Forearm</option><option value="handL">Left Hand</option>
+<option value="upperArmR">Right Upper Arm</option><option value="lowerArmR">Right Forearm</option><option value="handR">Right Hand</option>
+<option value="thighL">Left Thigh</option><option value="shinL">Left Lower Leg</option><option value="footL">Left Foot</option>
+<option value="thighR">Right Thigh</option><option value="shinR">Right Lower Leg</option><option value="footR">Right Foot</option>
+</select></label>
+<div class="btnrow"><button id="finishPoly" class="primary" disabled>Finish Part</button><button id="cancelPoly" class="toolbtn" disabled>Cancel</button></div>
+<div id="partsList" class="parts-list"><div class="emptylist">இன்னும் எந்த Part-மும் பிரிக்கப்படவில்லை.</div></div>
+<div class="hintbox">குறிப்பு: வெட்டும் போது மூட்டு பகுதியில் சிறிது overlap வையுங்கள். இது இடைவெளி தெரியாமல் உதவும். மறைந்திருக்கும் பகுதிகளை நீங்கள் கைமுறையாக வரைய / retouch செய்ய வேண்டியிருக்கலாம்.</div>
+</section>
+<section class="card"><div class="cardhead"><b><em>02</em> Rig & Pivot</b><small>ஒவ்வொரு Part-க்கும் Joint</small></div>
+<label class="field">Rig செய்யும் Part<select id="rigPart"><option value="">Part தேர்வு செய்யவும்</option></select></label>
+<p class="muted">Pivot அமைக்க Stage-ல் அந்த Part-ன் மூட்டு இடத்தைத் தொடுங்கள். உதா: Upper Arm-க்கு தோள், Forearm-க்கு முழங்கை.</p>
+<button id="setPivot" class="toolbtn" disabled>◎ Set Pivot Mode</button>
+<div class="rigreadout" id="pivotInfo">Pivot அமைக்கப்படவில்லை.</div>
+</section>
+<section class="card"><div class="cardhead"><b><em>03</em> Motion Library</b><small>Keyframe presets</small></div>
+<div class="presetgrid">
+<button data-preset="idle">🧍<b>Idle</b></button><button data-preset="walk">🚶<b>Walk</b></button>
+<button data-preset="run">🏃<b>Run</b></button><button data-preset="wave">👋<b>Wave</b></button>
+<button data-preset="dance">💃<b>Dance</b></button><button data-preset="sit">🪑<b>Sit*</b></button>
+</div><p class="muted tiny">Presets பிரிக்கப்பட்ட Parts-க்கு rotation keyframes அமைக்கும். Sit preset ஒரு எளிய pose approximation; மறைந்திருக்கும் உடல் பகுதிகளை மீண்டும் உருவாக்காது.</p>
+<label class="field">Duration <output id="durOut">4 sec</output><input id="duration" type="range" min="2" max="15" value="4"></label>
+<label class="field">Playback Speed<select id="speed"><option value="1">Normal</option><option value=".7">Slow</option><option value="1.3">Fast</option></select></label>
+<div class="btnrow"><button id="play" class="primary" disabled>▶ Preview</button><button id="stop" class="toolbtn" disabled>■ Stop</button></div>
+</section>
+<section class="card"><div class="cardhead"><b><em>04</em> Export</b><small>Video output</small></div>
+<label class="field">Resolution<select id="resolution"><option value="720">720 × 720</option><option value="1080">1080 × 1080</option></select></label>
+<label class="field">Frame Rate<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label>
+<button id="export" class="primary wide" disabled>⬇ Export WebM Video</button>
+<button id="png" class="toolbtn wide" disabled>Export Current Frame PNG</button>
+<div id="status" class="status">முதலில் Character Image Upload செய்யவும்.</div>
+</section>
+</aside>
+<section class="editor">
+<div class="stagehead"><div><b>Canvas / Stage</b><small id="stageMeta">Image not loaded</small></div><div class="mode"><button id="cutMode" class="modebtn active">✂ Cut Parts</button><button id="poseMode" class="modebtn">✥ Pose / Pivot</button></div></div>
+<div class="stagewrap"><canvas id="view" width="900" height="900"></canvas><div id="blank" class="blank"><span>🖼️</span><b>Character Image-ஐ Upload செய்யுங்கள்</b><small>Part Cutout Mode-ல் polygon வரையத் தொடங்குங்கள்</small></div></div>
+<div class="stagefoot"><span id="coords">Tap points to draw polygon</span><span>Drag / Pinch browser zoom supported</span></div>
+<div class="timeline card"><div class="timelinehead"><b>Animation Timeline</b><span id="clock">00:00 / 00:04</span></div><input id="scrub" type="range" min="0" max="1000" value="0" disabled><div class="timelinekeys" id="keySummary">No animation keys yet</div></div>
+<div class="card layers"><div class="cardhead"><b>Layer / Part Stack</b><small>Top layers draw in front</small></div><div id="layerStack" class="layerstack"><span class="muted">Parts appear here after cutout.</span></div></div>
+<div class="disclaimer"><b>Realistic animation note:</b> This tool provides actual independent 2D cutout-part rotation and keyframe playback. A single flat photo cannot reveal hidden surfaces, generate anatomically correct new poses, or infer perfect limb boundaries automatically. For best results, use a clean full-body image, carefully mask each limb, and paint/extend hidden joints. Background removal is optional and uses a browser ML model.</div>
+</section>
+</div>
+</main>
+<div id="modal" class="modal hidden"><div class="modalbox"><button id="closeHelp" class="close">×</button><h2>விரைவான வழிகாட்டி</h2><ol><li>Character Upload செய்யவும்.</li><li>Cut Parts-ல் Part தேர்வு செய்து அதன் எல்லையைச் சுற்றி Polygon புள்ளிகள் வைக்கவும்.</li><li>Finish Part அழுத்தவும். தேவையான எல்லா பகுதிகளையும் பிரிக்கவும்.</li><li>Rig & Pivot பகுதியில் Part தேர்வு செய்து Set Pivot Mode அழுத்தி மூட்டு இடத்தைத் தொடவும்.</li><li>Walk / Run / Wave போன்ற Preset தேர்வு செய்து Preview செய்யவும்.</li><li>Export WebM அழுத்தி வீடியோ சேமிக்கவும்.</li></ol><p>சிறந்த முடிவுக்கு Torso, Head, Upper/Lower Arms, Hands, Thighs, Shins, Feet ஆகியவற்றை தனித்தனியாக வெட்டுங்கள். Part cutout என்பது கைமுறை; AI மூலம் perfect body segmentation இந்த பதிப்பில் இல்லை.</p></div></div>
+<script type="module" src="app.js"></script></body></html>
